@@ -12,7 +12,9 @@ class UserResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'email' => $this->email,
+            // Email hanya terlihat oleh pemiliknya
+            'email' => $this->when(auth('api')->id() === $this->id, $this->email),
+            'role' => $this->role,
             'media' => MediaResource::collection($this->whenLoaded('media')),
         ];
     }

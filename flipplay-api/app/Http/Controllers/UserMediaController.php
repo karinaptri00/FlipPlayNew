@@ -5,17 +5,18 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AddToCollectionRequest;
 use App\Http\Resources\UserResource;
 use App\Models\Media;
-use App\Models\User;
+use Illuminate\Http\Request;
 
 class UserMediaController extends Controller
 {
-    public function index(User $user)
+    public function index(Request $request)
     {
-        return new UserResource($user->load('media'));
+        return new UserResource($request->user()->load('media'));
     }
 
-    public function store(AddToCollectionRequest $request, User $user)
+    public function store(AddToCollectionRequest $request)
     {
+        $user = $request->user();
         $user->media()->attach($request->validated('media_id'));
 
         return (new UserResource($user->load('media')))
@@ -23,9 +24,9 @@ class UserMediaController extends Controller
             ->setStatusCode(201);
     }
 
-    public function destroy(User $user, Media $media)
+    public function destroy(Request $request, Media $media)
     {
-        if ($user->media()->detach($media->id) === 0) {
+        if ($request->user()->media()->detach($media->id) === 0) {
             return response()->json(['message' => 'Media is not in this collection.'], 404);
         }
 

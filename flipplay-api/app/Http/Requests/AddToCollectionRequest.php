@@ -17,8 +17,7 @@ class AddToCollectionRequest extends FormRequest
         return [
             'media_id' => [
                 'required', 'integer', 'exists:media,id',
-                Rule::unique('media_user', 'media_id')
-                    ->where('user_id', $this->route('user')->id),
+                Rule::unique('media_user', 'media_id')->where('user_id', $this->user()->id),
             ],
         ];
     }
