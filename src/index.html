@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./output.css">
+  <script src="./config.js" defer></script>
+  <script src="./app.js" defer></script>
   <script src="./vibe.js" defer></script>
 </head>
 <body class="bg-paper font-sans text-ink">
@@ -16,25 +18,177 @@
   <header class="sticky top-0 z-10 border-b border-ink/10 bg-paper">
     <nav aria-label="Utama" class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
       <a href="#" class="font-display text-2xl font-extrabold">FlipPlay</a>
-      <ul class="hidden gap-8 font-semibold md:flex">
+      <ul class="hidden items-center gap-6 font-semibold md:flex">
         <li><a href="#vibe" class="hover:text-violet">Cari Anime</a></li>
-        <li><a href="#katalog" class="hover:text-violet">Katalog</a></li>
+        <li><a href="#flipplay-catalog" class="hover:text-violet">Katalog FlipPlay</a></li>
+        <li><a href="#katalog" class="hover:text-violet">Format</a></li>
         <li><a href="#fitur" class="hover:text-violet">Fitur</a></li>
-        <li><a href="#kontak" class="hover:text-violet">Kontak</a></li>
+        <li id="nav-studio-item" class="hidden">
+          <a href="#studio" class="rounded-full bg-sun px-3 py-1.5 text-sm font-bold text-ink hover:bg-ink hover:text-white">Creator Studio</a>
+        </li>
       </ul>
+      <div id="nav-auth-desktop" class="hidden items-center gap-3 md:flex">
+        <a href="#login" data-auth-guest class="rounded-full border border-ink/25 px-4 py-1.5 text-sm font-bold hover:border-violet hover:text-violet">Masuk</a>
+        <a href="#register" data-auth-guest class="rounded-full bg-violet px-4 py-1.5 text-sm font-bold text-white hover:bg-ink">Daftar</a>
+        <span id="nav-user-badge" data-auth-user class="hidden rounded-full bg-ink/10 px-3 py-1 text-sm font-semibold"></span>
+        <button id="nav-logout-btn" data-auth-user type="button" class="hidden cursor-pointer rounded-full border border-coral px-4 py-1.5 text-sm font-bold text-coral hover:bg-coral hover:text-white">Keluar</button>
+      </div>
       <details class="relative md:hidden">
         <summary class="cursor-pointer list-none rounded-lg border border-ink/20 px-3 py-2 font-semibold">Menu</summary>
-        <ul class="absolute right-0 mt-2 w-40 space-y-3 rounded-lg bg-white p-4 shadow-lg">
-          <li><a href="#vibe" class="hover:text-violet">Vibe Grid</a></li>
-          <li><a href="#katalog" class="hover:text-violet">Katalog</a></li>
-          <li><a href="#fitur" class="hover:text-violet">Fitur</a></li>
-          <li><a href="#kontak" class="hover:text-violet">Kontak</a></li>
+        <ul class="absolute right-0 mt-2 w-48 space-y-3 rounded-lg bg-white p-4 shadow-lg">
+          <li><a href="#vibe" class="block hover:text-violet">Cari Anime</a></li>
+          <li><a href="#flipplay-catalog" class="block hover:text-violet">Katalog FlipPlay</a></li>
+          <li><a href="#katalog" class="block hover:text-violet">Format</a></li>
+          <li><a href="#fitur" class="block hover:text-violet">Fitur</a></li>
+          <li id="mobile-studio-item" class="hidden"><a href="#studio" class="block font-bold text-violet">Creator Studio</a></li>
+          <li data-auth-guest><a href="#login" class="block font-bold text-violet">Masuk</a></li>
+          <li data-auth-guest><a href="#register" class="block font-bold text-violet">Daftar</a></li>
+          <li data-auth-user class="hidden text-sm font-semibold" id="mobile-user-badge"></li>
+          <li data-auth-user class="hidden"><button id="mobile-logout-btn" type="button" class="w-full cursor-pointer rounded-lg bg-coral px-3 py-1.5 text-left text-sm font-bold text-white">Keluar</button></li>
         </ul>
       </details>
     </nav>
   </header>
 
   <main>
+    <!-- HASH VIEW: LOGIN -->
+    <section id="view-login" aria-labelledby="h-login" class="mx-auto hidden max-w-md px-5 py-16">
+      <a href="#" class="text-sm font-semibold text-violet hover:underline">&larr; Kembali ke Beranda</a>
+      <h1 id="h-login" class="mt-4 font-display text-4xl font-extrabold">Masuk ke FlipPlay</h1>
+      <p class="mt-2 text-ink/70">Gunakan akun user atau creator untuk mengakses fitur akun.</p>
+
+      <div id="login-alert" role="alert" class="mt-6 hidden rounded-lg border-2 border-coral bg-white p-4 text-sm font-semibold text-coral"></div>
+
+      <form id="login-form" class="mt-6 space-y-4 rounded-2xl bg-white p-6 shadow">
+        <div>
+          <label class="block font-semibold">Email
+            <input type="email" name="email" autocomplete="email" required class="mt-1 w-full rounded-lg border border-ink/25 bg-paper p-3 focus:outline-2 focus:outline-violet">
+          </label>
+          <p data-error-for="login-email" class="mt-1 hidden text-sm font-semibold text-coral"></p>
+        </div>
+        <div>
+          <label class="block font-semibold">Password
+            <input type="password" name="password" autocomplete="current-password" required class="mt-1 w-full rounded-lg border border-ink/25 bg-paper p-3 focus:outline-2 focus:outline-violet">
+          </label>
+          <p data-error-for="login-password" class="mt-1 hidden text-sm font-semibold text-coral"></p>
+        </div>
+        <button id="login-submit" type="submit" class="w-full cursor-pointer rounded-full bg-violet py-3 font-bold text-white hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60">Masuk</button>
+      </form>
+      <p class="mt-4 text-center text-sm text-ink/75">Belum punya akun? <a href="#register" class="font-bold text-violet hover:underline">Daftar sekarang</a></p>
+    </section>
+
+    <!-- HASH VIEW: REGISTER -->
+    <section id="view-register" aria-labelledby="h-register" class="mx-auto hidden max-w-md px-5 py-16">
+      <a href="#" class="text-sm font-semibold text-violet hover:underline">&larr; Kembali ke Beranda</a>
+      <h1 id="h-register" class="mt-4 font-display text-4xl font-extrabold">Daftar Akun Baru</h1>
+      <p class="mt-2 text-ink/70">Registrasi publik otomatis membuat akun dengan role <strong>user</strong>.</p>
+
+      <div id="register-alert" role="alert" class="mt-6 hidden rounded-lg border-2 border-coral bg-white p-4 text-sm font-semibold text-coral"></div>
+
+      <form id="register-form" class="mt-6 space-y-4 rounded-2xl bg-white p-6 shadow">
+        <div>
+          <label class="block font-semibold">Nama
+            <input type="text" name="name" autocomplete="name" required class="mt-1 w-full rounded-lg border border-ink/25 bg-paper p-3 focus:outline-2 focus:outline-violet">
+          </label>
+          <p data-error-for="register-name" class="mt-1 hidden text-sm font-semibold text-coral"></p>
+        </div>
+        <div>
+          <label class="block font-semibold">Email
+            <input type="email" name="email" autocomplete="email" required class="mt-1 w-full rounded-lg border border-ink/25 bg-paper p-3 focus:outline-2 focus:outline-violet">
+          </label>
+          <p data-error-for="register-email" class="mt-1 hidden text-sm font-semibold text-coral"></p>
+        </div>
+        <div>
+          <label class="block font-semibold">Password
+            <input type="password" name="password" autocomplete="new-password" required class="mt-1 w-full rounded-lg border border-ink/25 bg-paper p-3 focus:outline-2 focus:outline-violet">
+          </label>
+          <p data-error-for="register-password" class="mt-1 hidden text-sm font-semibold text-coral"></p>
+        </div>
+        <div>
+          <label class="block font-semibold">Konfirmasi Password
+            <input type="password" name="password_confirmation" autocomplete="new-password" required class="mt-1 w-full rounded-lg border border-ink/25 bg-paper p-3 focus:outline-2 focus:outline-violet">
+          </label>
+          <p data-error-for="register-password_confirmation" class="mt-1 hidden text-sm font-semibold text-coral"></p>
+        </div>
+        <button id="register-submit" type="submit" class="w-full cursor-pointer rounded-full bg-violet py-3 font-bold text-white hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60">Daftar</button>
+      </form>
+      <p class="mt-4 text-center text-sm text-ink/75">Sudah punya akun? <a href="#login" class="font-bold text-violet hover:underline">Masuk di sini</a></p>
+    </section>
+
+    <!-- HASH VIEW: CREATOR STUDIO -->
+    <section id="view-studio" aria-labelledby="h-studio" class="mx-auto hidden max-w-6xl px-5 py-16">
+      <a href="#" class="text-sm font-semibold text-violet hover:underline">&larr; Kembali ke Beranda</a>
+      <h1 id="h-studio" class="mt-4 font-display text-4xl font-extrabold">Creator Studio</h1>
+      <p class="mt-2 text-ink/70">Kelola konten buatanmu dan unggah cover media.</p>
+
+      <div id="studio-denied" role="alert" class="mt-6 hidden rounded-2xl border-2 border-coral bg-white p-6">
+        <p id="studio-denied-message" class="font-bold text-coral"></p>
+        <a href="#login" class="mt-4 inline-block rounded-full bg-violet px-5 py-2 text-sm font-bold text-white hover:bg-ink">Masuk dengan akun Creator</a>
+      </div>
+
+      <div id="studio-workspace" class="mt-8 hidden grid gap-10 lg:grid-cols-5">
+        <div class="lg:col-span-2">
+          <form id="studio-form" class="space-y-4 rounded-2xl bg-white p-6 shadow">
+            <div class="flex items-center justify-between">
+              <h2 id="studio-form-title" class="font-display text-2xl font-bold">Tambah Konten Baru</h2>
+              <button id="studio-cancel-edit" type="button" class="hidden cursor-pointer text-sm font-semibold text-coral hover:underline">Batal edit</button>
+            </div>
+
+            <div id="studio-alert" role="alert" class="hidden rounded-lg border-2 border-coral bg-paper p-3 text-sm font-semibold text-coral"></div>
+            <div id="studio-success" role="status" class="hidden rounded-lg border-2 border-violet bg-paper p-3 text-sm font-semibold text-violet"></div>
+
+            <div>
+              <label class="block font-semibold">Judul
+                <input type="text" name="title" required class="mt-1 w-full rounded-lg border border-ink/25 bg-paper p-3 focus:outline-2 focus:outline-violet">
+              </label>
+              <p data-error-for="studio-title" class="mt-1 hidden text-sm font-semibold text-coral"></p>
+            </div>
+            <div>
+              <label class="block font-semibold">Tipe
+                <select name="type" required class="mt-1 w-full rounded-lg border border-ink/25 bg-paper p-3 focus:outline-2 focus:outline-violet">
+                  <option value="anime">Anime</option>
+                  <option value="drama">Drama</option>
+                  <option value="manga">Manga</option>
+                  <option value="light_novel">Light Novel</option>
+                </select>
+              </label>
+              <p data-error-for="studio-type" class="mt-1 hidden text-sm font-semibold text-coral"></p>
+            </div>
+            <div>
+              <label class="block font-semibold">Genre
+                <input type="text" name="genre" placeholder="Action, Fantasy, Drama" required class="mt-1 w-full rounded-lg border border-ink/25 bg-paper p-3 focus:outline-2 focus:outline-violet">
+              </label>
+              <p data-error-for="studio-genre" class="mt-1 hidden text-sm font-semibold text-coral"></p>
+            </div>
+            <div>
+              <label class="block font-semibold">Tahun Rilis
+                <input type="number" name="release_year" min="1900" max="2100" placeholder="2026" class="mt-1 w-full rounded-lg border border-ink/25 bg-paper p-3 focus:outline-2 focus:outline-violet">
+              </label>
+              <p data-error-for="studio-release_year" class="mt-1 hidden text-sm font-semibold text-coral"></p>
+            </div>
+            <div>
+              <label class="block font-semibold">Cover Media (JPG, PNG, WEBP, maks 2MB)
+                <input type="file" name="cover" accept="image/jpeg,image/png,image/webp" class="mt-1 w-full rounded-lg border border-ink/25 bg-paper p-2 text-sm">
+              </label>
+              <p data-error-for="studio-cover" class="mt-1 hidden text-sm font-semibold text-coral"></p>
+            </div>
+
+            <button id="studio-submit" type="submit" class="w-full cursor-pointer rounded-full bg-violet py-3 font-bold text-white hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60">Simpan Konten</button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-2xl font-bold">Konten Saya</h2>
+            <button id="studio-refresh-btn" type="button" class="cursor-pointer rounded-full border border-ink/25 px-4 py-1.5 text-sm font-semibold hover:border-violet hover:text-violet">Muat ulang</button>
+          </div>
+          <p id="studio-loading" role="status" class="mt-4 hidden font-semibold text-ink/70"></p>
+          <div id="studio-list" class="mt-4 grid gap-4 sm:grid-cols-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="main-home">
     <!-- HERO -->
     <section aria-labelledby="judul" class="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 lg:grid-cols-2 lg:py-24">
       <div>
@@ -94,6 +248,25 @@
       </div>
       <p id="result-info" aria-live="polite" class="mt-6 text-ink/70"></p>
       <div id="media-list" class="mt-4 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-5"></div>
+    </section>
+
+    <!-- KATALOG FLIPPLAY (API) -->
+    <section id="flipplay-catalog" aria-labelledby="h-flipplay-catalog" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-16">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 id="h-flipplay-catalog" class="font-display text-4xl font-extrabold">Katalog Konten FlipPlay</h2>
+          <p class="mt-2 text-ink/70">Konten yang diterbitkan oleh creator melalui FlipPlay API.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="catalog-refresh-btn" type="button" class="cursor-pointer rounded-full border border-ink/25 px-4 py-2 text-sm font-semibold hover:border-violet hover:text-violet">Muat ulang katalog</button>
+          <button id="check-protected-btn" type="button" class="cursor-pointer rounded-full border border-violet px-4 py-2 text-sm font-semibold text-violet hover:bg-violet hover:text-white">Uji Endpoint Terlindungi (/api/me)</button>
+        </div>
+      </div>
+
+      <p id="catalog-loading" role="status" class="mt-6 hidden font-semibold text-ink/70"></p>
+      <div id="catalog-status" role="status" class="mt-4 hidden rounded-lg border border-ink/20 bg-white p-4 text-sm font-semibold"></div>
+      <div id="catalog-error" role="alert" class="mt-4 hidden rounded-lg border-2 border-coral bg-white p-4 text-sm font-semibold text-coral"></div>
+      <div id="catalog-list" class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"></div>
     </section>
 
     <!-- KATALOG -->
@@ -173,6 +346,7 @@
         </form>
       </div>
     </section>
+    </div>
   </main>
 
   <!-- FOOTER -->

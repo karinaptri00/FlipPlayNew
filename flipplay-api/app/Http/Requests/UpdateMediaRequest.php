@@ -22,6 +22,7 @@ class UpdateMediaRequest extends FormRequest
             'type' => ['sometimes', 'required', 'in:anime,drama,manga,light_novel'],
             'genre' => ['sometimes', 'required', 'string', 'max:100'],
             'release_year' => ['sometimes', 'nullable', 'integer', 'between:1900,2100'],
+            'cover' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 }

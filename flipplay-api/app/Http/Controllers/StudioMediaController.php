@@ -19,7 +19,15 @@ class StudioMediaController extends Controller
 
     public function store(StoreMediaRequest $request)
     {
-        $media = $request->user()->createdMedia()->create($request->validated());
+        $media = $request->user()->createdMedia()->create(
+            $request->safe()->except('cover')
+        );
+
+        if ($request->hasFile('cover')) {
+            $media->forceFill([
+                'cover_path' => $request->file('cover')->store('covers', 'public'),
+            ])->save();
+        }
 
         return (new MediaResource($media))->response()->setStatusCode(201);
     }
@@ -34,7 +42,18 @@ class StudioMediaController extends Controller
     public function update(UpdateMediaRequest $request, Media $media)
     {
         $this->ensureOwner($request, $media);
-        $media->update($request->validated());
+        $media->update($request->safe()->except('cover'));
+
+        if ($request->hasFile('cover')) {
+            $oldPath = $media->cover_path;
+            $media->forceFill([
+                'cover_path' => $request->file('cover')->store('covers', 'public'),
+            ])->save();
+
+            if ($oldPath) {
+                Storage::disk('public')->delete($oldPath);
+            }
+        }
 
         return new MediaResource($media);
     }
