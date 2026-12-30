@@ -29,6 +29,11 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(Media::class);
     }
 
+    public function quizQuestions(): HasMany
+    {
+        return $this->hasMany(QuizQuestion::class);
+    }
+
     public function getJWTIdentifier()
     {
         return $this->getKey();

@@ -56,6 +56,20 @@
   const studioList = document.querySelector("#studio-list");
   const studioRefreshBtn = document.querySelector("#studio-refresh-btn");
 
+  // Quiz elements
+  const quizGuestNotice = document.querySelector("#quiz-guest-notice");
+  const quizWorkspace = document.querySelector("#quiz-workspace");
+  const quizScoreBadge = document.querySelector("#quiz-score-badge");
+  const quizNewBtn = document.querySelector("#quiz-new-btn");
+  const quizLoading = document.querySelector("#quiz-loading");
+  const quizError = document.querySelector("#quiz-error");
+  const quizCard = document.querySelector("#quiz-card");
+  const quizSynopsis = document.querySelector("#quiz-synopsis");
+  const quizChoices = document.querySelector("#quiz-choices");
+  const quizResult = document.querySelector("#quiz-result");
+  let activeQuizQuestionId = null;
+  let activeQuizAnswered = false;
+
   const getToken = () => localStorage.getItem(TOKEN_KEY);
 
   const setSession = (token, user) => {
@@ -165,6 +179,17 @@
     } else {
       if (navUserBadge) navUserBadge.textContent = "";
       if (mobileUserBadge) mobileUserBadge.textContent = "";
+    }
+
+    setHidden(quizGuestNotice, isLoggedIn);
+    setHidden(quizWorkspace, !isLoggedIn);
+    setHidden(quizScoreBadge, !isLoggedIn);
+    if (!isLoggedIn) {
+      activeQuizQuestionId = null;
+      activeQuizAnswered = false;
+      setHidden(quizCard, true);
+      setHidden(quizError, true);
+      setHidden(quizResult, true);
     }
   };
 
@@ -418,7 +443,7 @@
       setSession(data.access_token, data.user);
       loginForm.reset();
       window.location.hash = data.user?.role === "creator" ? "#studio" : "#";
-      await loadPublicCatalog();
+      await Promise.all([loadPublicCatalog(), loadQuizScore()]);
     } catch (err) {
       if (err.status === 422 && err.data?.errors) {
         showFieldErrors("login", err.data.errors);
@@ -451,7 +476,7 @@
       setSession(data.access_token, data.user);
       registerForm.reset();
       window.location.hash = "#";
-      await loadPublicCatalog();
+      await Promise.all([loadPublicCatalog(), loadQuizScore()]);
     } catch (err) {
       if (err.status === 422 && err.data?.errors) {
         showFieldErrors("register", err.data.errors);
@@ -565,6 +590,102 @@
     }
   });
 
+  const loadQuizScore = async () => {
+    if (!getToken()) return;
+    try {
+      const res = await apiFetch("/quiz/score");
+      const score = res?.data?.score ?? 0;
+      if (quizScoreBadge) {
+        quizScoreBadge.textContent = `Skor: ${score}`;
+      }
+    } catch {
+      // Abaikan jika sesi belum aktif
+    }
+  };
+
+  const submitQuizAnswer = async (mediaId) => {
+    if (!activeQuizQuestionId || activeQuizAnswered) return;
+    setHidden(quizError, true);
+    quizLoading.textContent = "Memeriksa jawaban...";
+    setHidden(quizLoading, false);
+
+    const buttons = quizChoices.querySelectorAll("button");
+    buttons.forEach((btn) => {
+      btn.disabled = true;
+    });
+
+    try {
+      const res = await apiFetch(`/quiz/questions/${activeQuizQuestionId}/answer`, {
+        method: "POST",
+        body: JSON.stringify({ media_id: mediaId }),
+      });
+      const data = res?.data;
+      activeQuizAnswered = true;
+
+      if (quizScoreBadge && typeof data?.score === "number") {
+        quizScoreBadge.textContent = `Skor: ${data.score}`;
+      }
+
+      quizResult.className = data?.is_correct
+        ? "rounded-xl border-2 border-violet bg-white p-4 text-sm font-bold text-violet"
+        : "rounded-xl border-2 border-coral bg-white p-4 text-sm font-bold text-coral";
+      quizResult.textContent = data?.is_correct
+        ? `Benar! Judul yang benar: ${data.correct_title}`
+        : `Salah! Judul yang benar: ${data?.correct_title ?? "-"}`;
+      setHidden(quizResult, false);
+    } catch (err) {
+      quizError.textContent = err.message;
+      setHidden(quizError, false);
+      if (err.status !== 409) {
+        buttons.forEach((btn) => {
+          btn.disabled = false;
+        });
+      } else {
+        activeQuizAnswered = true;
+      }
+    } finally {
+      setHidden(quizLoading, true);
+    }
+  };
+
+  const loadNewQuizQuestion = async () => {
+    setHidden(quizError, true);
+    setHidden(quizResult, true);
+    quizLoading.textContent = "Mengambil soal baru...";
+    setHidden(quizLoading, false);
+    setButtonLoading(quizNewBtn, true, "Memuat...", "Ambil Soal Baru");
+
+    try {
+      const res = await apiFetch("/quiz/question", { method: "POST" });
+      const data = res?.data;
+      activeQuizQuestionId = data?.id ?? null;
+      activeQuizAnswered = false;
+
+      quizSynopsis.textContent = data?.synopsis || "";
+      quizChoices.replaceChildren();
+
+      (data?.choices || []).forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "cursor-pointer rounded-xl border border-ink/20 bg-white p-4 text-left font-bold hover:border-violet hover:text-violet disabled:cursor-not-allowed disabled:opacity-60";
+        btn.textContent = choice.title;
+        btn.addEventListener("click", () => submitQuizAnswer(choice.id));
+        quizChoices.appendChild(btn);
+      });
+
+      setHidden(quizCard, false);
+    } catch (err) {
+      quizError.textContent = err.message;
+      setHidden(quizError, false);
+    } finally {
+      setHidden(quizLoading, true);
+      setButtonLoading(quizNewBtn, false, "Memuat...", "Ambil Soal Baru");
+    }
+  };
+
+  quizNewBtn?.addEventListener("click", loadNewQuizQuestion);
+
   window.addEventListener("hashchange", renderRoute);
 
   // Init
@@ -592,6 +713,7 @@
 
     renderRoute();
     loadPublicCatalog();
+    loadQuizScore();
   };
 
   init();

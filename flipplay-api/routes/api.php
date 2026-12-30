@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\QuizController;
 use App\Http\Controllers\StudioMediaController;
 use App\Http\Controllers\UserMediaController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,11 @@ Route::middleware('auth:api')->group(function () {
     Route::get('me/media', [UserMediaController::class, 'index']);
     Route::post('me/media', [UserMediaController::class, 'store']);
     Route::delete('me/media/{media}', [UserMediaController::class, 'destroy']);
+
+    // Quiz Media Title Guessing
+    Route::post('quiz/question', [QuizController::class, 'question']);
+    Route::post('quiz/questions/{question}/answer', [QuizController::class, 'answer']);
+    Route::get('quiz/score', [QuizController::class, 'score']);
 
     // Creator Studio
     Route::middleware('role:creator')->prefix('studio')->name('studio.')->group(function () {

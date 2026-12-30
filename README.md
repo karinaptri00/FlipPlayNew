@@ -1,8 +1,8 @@
 # FlipPlay — Aplikasi Web Streaming & Baca (Laravel 12 JWT API + Vanilla JS)
 
 FlipPlay terdiri dari:
-- `flipplay-api/`: Backend Laravel 12 dengan autentikasi JWT (`php-open-source-saver/jwt-auth`), otorisasi berbasis role (`user` & `creator`), Creator Studio CRUD, upload file cover, CORS, dan database SQLite.
-- `src/`: Frontend HTML, Tailwind CSS v4, dan JavaScript murni (`index.html`, `config.js`, `app.js`, `vibe.js`).
+- `flipplay-api/`: Backend Laravel 12 dengan autentikasi JWT (`php-open-source-saver/jwt-auth`), otorisasi berbasis role (`user` & `creator`), Creator Studio CRUD, upload file cover, CORS, fitur kuis tebak judul media (`Quiz Media Title Guessing`), dan database SQLite/MySQL.
+- `src/`: Frontend HTML, Tailwind CSS v4, dan JavaScript murni (`index.html`, `config.js`, `app.js`, `vibe.js`), termasuk halaman login/register, Creator Studio, katalog FlipPlay, dan Kuis Tebak Judul (`#quiz-section`).
 
 ---
 
@@ -29,6 +29,8 @@ Backend berjalan di `http://127.0.0.1:8000`.
 | Budi | `budi@example.com` | `password123` | `user` |
 | Sari | `sari@example.com` | `password123` | `creator` |
 | Dodi | `dodi@example.com` | `password123` | `creator` |
+
+Seeder juga mengisi 5 konten media awal beserta `synopsis` pada tabel `media` untuk kebutuhan Kuis Tebak Judul.
 
 ---
 
@@ -76,6 +78,9 @@ Base URL: `http://127.0.0.1:8000/api`
 | `PUT` / `PATCH` | `/api/studio/media/{media}` | JWT (`Bearer`) | `creator` (pemilik) | Memperbarui konten milik sendiri. Untuk `FormData` + file, gunakan `POST` dengan `_method=PATCH`. |
 | `DELETE` | `/api/studio/media/{media}` | JWT (`Bearer`) | `creator` (pemilik) | Menghapus konten milik sendiri beserta file cover-nya dari storage. |
 | `POST` | `/api/studio/media/{media}/cover` | JWT (`Bearer`) | `creator` (pemilik) | Mengunggah / mengganti file cover (`cover`) pada konten milik sendiri. |
+| `POST` | `/api/quiz/question` | JWT (`Bearer`) | Semua (`user`, `creator`) | Membuat soal kuis baru (1 sinopsis acak + 4 pilihan judul acak tanpa cover/jawaban benar). |
+| `POST` | `/api/quiz/questions/{question}/answer` | JWT (`Bearer`) | Pemilik soal (`user`, `creator`) | Mengirim jawaban (`media_id`), memvalidasi di backend, mengungkap judul benar, dan menolak jawaban ganda (`409`). |
+| `GET` | `/api/quiz/score` | JWT (`Bearer`) | Semua (`user`, `creator`) | Mengambil total skor jawaban benar milik pengguna yang sedang login. |
 
 ---
 

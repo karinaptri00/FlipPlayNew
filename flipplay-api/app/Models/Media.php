@@ -9,7 +9,7 @@ class Media extends Model
 {
     protected $table = 'media';
 
-    protected $fillable = ['title', 'type', 'genre', 'release_year'];
+    protected $fillable = ['title', 'type', 'genre', 'synopsis', 'release_year'];
 
     public function users(): BelongsToMany
     {
